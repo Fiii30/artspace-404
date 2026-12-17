@@ -1,0 +1,39 @@
+import express from "express";
+import cors from "cors";
+import "dotenv/config";
+
+import artworkRoutes from "./routes/artworkRoutes.js";
+import mediaRoutes from "./routes/mediaRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+
+const app = express();
+
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
+  }),
+);
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.get("/", (req, res) => {
+  res.json({ success: true, message: "PGM API is running" });
+});
+
+app.use("/api/artwork", artworkRoutes);
+app.use("/api/media", mediaRoutes);
+app.use("/api/auth", authRoutes);
+
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Endpoint tidak ditemukan.",
+  });
+});
+
+const port = process.env.PORT || 5000;
+
+app.listen(port, () => {
+  console.log(`PGM API berjalan di http://localhost:${port}`);
+});

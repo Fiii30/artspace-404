@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment variables (JANGAN di-commit)
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+*.env
+
+# Build output
+dist/
+build/
+out/
+.next/
+.vite/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Cache
+.cache/
+.parcel-cache/
+.turbo/
+
+# Testing
+coverage/
+
+# Editor dan OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# File upload lokal (jika ada)
+uploads/
+tmp/
+temp/
+
+# Supabase lokal
+supabase/.branches
+supabase/.temp
+
+# Vercel
+.vercel
