@@ -1,4 +1,5 @@
 import { supabaseAuth } from "../config/supabaseAuthClient.js";
+import { supabase } from "../config/supabaseClient.js";
 
 export async function login(req, res) {
   try {
@@ -23,17 +24,10 @@ export async function login(req, res) {
       });
     }
 
-    return res.status(200).json({
+    return res.json({
       success: true,
-      message: "Login berhasil.",
-      data: {
-        accessToken: data.session.access_token,
-        refreshToken: data.session.refresh_token,
-        user: {
-          id: data.user.id,
-          email: data.user.email,
-        },
-      },
+      token: data.session.access_token,
+      user: data.user,
     });
   } catch (error) {
     console.error("Login error:", error);
@@ -45,11 +39,18 @@ export async function login(req, res) {
 }
 
 export async function getMe(req, res) {
-  return res.status(200).json({
+  const { data: profile } = await supabase
+    .from("admin_profiles")
+    .select("name, email")
+    .eq("id", req.user.id)
+    .single();
+
+  return res.json({
     success: true,
-    data: {
+    user: {
       id: req.user.id,
       email: req.user.email,
+      name: profile?.name ?? null,
     },
   });
 }

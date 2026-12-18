@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 const links = [
   { label: "Home", to: "/" },
@@ -14,6 +15,8 @@ export default function Navbar() {
   function closeMenu() {
     setOpen(false);
   }
+
+  const { isAuthenticated } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-300 bg-[#f4f2ee]/95 backdrop-blur">
@@ -42,6 +45,13 @@ export default function Navbar() {
               </NavLink>
             </li>
           ))}
+          {isAuthenticated && (
+            <li>
+              <NavLink to="/admin" className="transition hover:text-[#ff3b00]">
+                Admin
+              </NavLink>
+            </li>
+          )}
         </ul>
 
         {/* Tombol menu HP */}
