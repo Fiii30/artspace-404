@@ -10,6 +10,7 @@ import GalleryPage from "./pages/GalleryPage";
 import LoginPage from "./pages/admin/LoginPage";
 import DashboardPage from "./pages/admin/DashboardPage";
 import ArtworkFormPage from "./pages/admin/ArtworkFormPage";
+import WorkDetailPage from "./pages/WorkDetailPage";
 
 function AdminLayout() {
   return (
@@ -32,6 +33,8 @@ export default function App() {
               <Route path="/gallery" element={<GalleryPage />} />
 
               <Route path="/admin/login" element={<LoginPage />} />
+
+              <Route path="/work/:id" element={<WorkDetailPage />} />
 
               <Route element={<AdminLayout />}>
                 <Route path="/admin" element={<DashboardPage />} />

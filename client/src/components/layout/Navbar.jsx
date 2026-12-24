@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { MoveLeft } from "lucide-react";
 
 const links = [
   { label: "Home", to: "/" },
@@ -18,18 +19,43 @@ export default function Navbar() {
 
   const { isAuthenticated } = useAuth();
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isDetailPage = location.pathname.startsWith("/work/");
+
+  function handleBack() {
+    setOpen(false);
+
+    // Kalau ada riwayat sebelumnya, kembali. Kalau tidak (buka lewat link langsung), ke Gallery.
+    if (window.history.state && window.history.state.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate("/gallery");
+    }
+  }
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-300 bg-[#f4f2ee]/95 backdrop-blur">
       <nav className="flex items-center justify-between px-5 py-4 md:px-10 md:py-5">
-        <Link
-          to="/"
-          onClick={closeMenu}
-          className="text-lg font-extrabold uppercase tracking-tight w-10 md:w-15"
-        >
-          <img src="pgmicon.png" alt="" className="h-full object-cover" />
-        </Link>
+        {isDetailPage ? (
+          <button
+            type="button"
+            onClick={handleBack}
+            aria-label="Kembali"
+            className="-ml-2 flex h-11 items-center gap-2 px-2 text-xs font-bold uppercase tracking-widest"
+          >
+            <MoveLeft size={25} />
+          </button>
+        ) : (
+          <Link
+            to="/"
+            onClick={closeMenu}
+            className="text-lg font-extrabold uppercase tracking-tight w-10 md:w-15"
+          >
+            <img src="pgmicon.png" alt="" className="h-full object-cover" />
+          </Link>
+        )}
 
-        {/* Menu desktop */}
         <ul className="hidden items-center gap-6 text-xs uppercase tracking-widest md:flex">
           {links.map((link) => (
             <li key={link.to}>
@@ -54,7 +80,6 @@ export default function Navbar() {
           )}
         </ul>
 
-        {/* Tombol menu HP */}
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
@@ -96,12 +121,15 @@ export default function Navbar() {
               </li>
             ))}
             {isAuthenticated && (
-            <li>
-              <NavLink to="/admin" className="block py-4 text-2xl font-extrabold uppercase tracking-tight">
-                Admin
-              </NavLink>
-            </li>
-          )}
+              <li>
+                <NavLink
+                  to="/admin"
+                  className="block py-4 text-2xl font-extrabold uppercase tracking-tight"
+                >
+                  Admin
+                </NavLink>
+              </li>
+            )}
           </ul>
         </div>
       )}
