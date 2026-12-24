@@ -95,6 +95,13 @@ export default function Navbar() {
                 </NavLink>
               </li>
             ))}
+            {isAuthenticated && (
+            <li>
+              <NavLink to="/admin" className="block py-4 text-2xl font-extrabold uppercase tracking-tight">
+                Admin
+              </NavLink>
+            </li>
+          )}
           </ul>
         </div>
       )}

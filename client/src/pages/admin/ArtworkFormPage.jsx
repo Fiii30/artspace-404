@@ -53,7 +53,7 @@ export default function ArtworkFormPage() {
 
       if (pictures.length > 0 || video) {
         await uploadArtworkMedia(created.id, { pictures, video });
-      }
+      } 
 
       navigate("/admin");
     } catch {
@@ -83,7 +83,7 @@ export default function ArtworkFormPage() {
             required
             value={form.title}
             onChange={updateField}
-            className="min-h-[48px] border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-black"
+            className="min-h-48px border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-black"
           />
         </label>
 
@@ -95,7 +95,7 @@ export default function ArtworkFormPage() {
             name="location"
             value={form.location}
             onChange={updateField}
-            className="min-h-[48px] border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-black"
+            className="min-h-48px border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-black"
           />
         </label>
 
@@ -108,7 +108,7 @@ export default function ArtworkFormPage() {
             type="date"
             value={form.taken_at}
             onChange={updateField}
-            className="min-h-[48px] border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-black"
+            className="min-h-48px border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-black"
           />
         </label>
 
@@ -121,7 +121,7 @@ export default function ArtworkFormPage() {
             rows={4}
             value={form.description}
             onChange={updateField}
-            className="border border-neutral-400 bg-transparent px-3 py-2 text-sm outline-none focus:border-black"
+            className="min-h-48px border border-neutral-400 bg-transparent px-3 py-2 text-sm outline-none focus:border-black"
           />
         </label>
 
@@ -169,7 +169,7 @@ export default function ArtworkFormPage() {
         <button
           type="submit"
           disabled={loading}
-          className="min-h-[52px] bg-black text-xs uppercase tracking-widest text-[#f4f2ee] transition active:bg-[#ff3b00] disabled:opacity-50 md:hover:bg-[#ff3b00]"
+          className="min-h-52px bg-black text-xs uppercase tracking-widest text-[#f4f2ee] transition active:bg-[#ff3b00] disabled:opacity-50 md:hover:bg-[#ff3b00]"
         >
           {loading ? "Menyimpan..." : "Simpan Karya"}
         </button>

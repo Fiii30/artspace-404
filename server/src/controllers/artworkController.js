@@ -47,57 +47,93 @@ export async function getArtworkById(req, res) {
 
 export async function createArtwork(req, res) {
   try {
-    const { title, description, location, taken_at, category } = req.body;
-    const coverFile = req.files?.cover?.[0];
+    const { title, description, location, taken_at } = req.body;
 
     if (!title) {
       return res.status(400).json({
         success: false,
-        message: "Title wajib diisi.",
+        message: "Judul wajib diisi.",
       });
     }
 
+    // 1. Simpan karya dulu.
     const { data: artwork, error: artworkError } = await supabase
       .from("artwork")
       .insert({
-        title: title.trim(),
-        description: description?.trim() || null,
-        location: location?.trim() || null,
+        title,
+        description: description || null,
+        location: location || null,
         taken_at: taken_at || null,
       })
-      .select("*")
+      .select()
       .single();
 
-    if (artworkError) throw artworkError;
+    if (artworkError) {
+      return res.status(400).json({
+        success: false,
+        message: artworkError.message,
+      });
+    }
 
-    // Jika ada cover, simpan sebagai media pertama.
-    if (coverFile) {
-      const url = await uploadToStorage(
-        coverFile,
-        `artwork/${artwork.id}/cover`,
-      );
+    // 2. Kalau tidak ada cover, selesai sampai di sini.
+    if (!req.file) {
+      return res.status(201).json({ success: true, data: artwork });
+    }
 
-      const { error: mediaError } = await supabase.from("media").insert({
-        artwork_id: artwork.id,
-        url,
-        media_type: "Picture",
-        category: category || null,
-        is_cover: true,
+    // 3. Upload cover ke Storage.
+    const ext = req.file.originalname.split(".").pop();
+    const path = `${artwork.id}/cover.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("works")
+      .upload(path, req.file.buffer, {
+        contentType: req.file.mimetype,
+        upsert: true,
       });
 
-      if (mediaError) throw mediaError;
+    if (uploadError) {
+      // Karya sudah tersimpan, tapi beri tahu upload gagal.
+      return res.status(500).json({
+        success: false,
+        message: `Karya tersimpan, tetapi cover gagal diunggah: ${uploadError.message}`,
+        data: artwork,
+      });
+    }
+
+    // 4. Ambil public URL.
+    const { data: publicUrl } = supabase.storage
+      .from("works")
+      .getPublicUrl(path);
+
+    // 5. Catat ke tabel media sebagai cover.
+    const { data: media, error: mediaError } = await supabase
+      .from("media")
+      .insert({
+        artwork_id: artwork.id,
+        url: publicUrl.publicUrl,
+        media_type: "Picture",
+        category: req.body.category || null,
+        is_cover: true,
+      })
+      .select()
+      .single();
+
+    if (mediaError) {
+      return res.status(500).json({
+        success: false,
+        message: `Cover terunggah, tetapi gagal dicatat: ${mediaError.message}`,
+        data: artwork,
+      });
     }
 
     return res.status(201).json({
       success: true,
-      message: "Karya berhasil dibuat.",
-      data: artwork,
+      data: { ...artwork, media: [media] },
     });
   } catch (error) {
-    console.error("Create artwork error:", error);
     return res.status(500).json({
       success: false,
-      message: "Gagal membuat karya.",
+      message: error.message,
     });
   }
 }

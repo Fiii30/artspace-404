@@ -57,7 +57,7 @@ export default function DashboardPage() {
         <button
           type="button"
           onClick={logout}
-          className="min-h-[44px] shrink-0 border border-neutral-400 px-4 text-[11px] uppercase tracking-widest transition active:bg-black active:text-[#f4f2ee]"
+          className="min-h-[32px] shrink-0 border border-neutral-400 px-4 text-[11px] uppercase tracking-widest transition active:bg-black active:text-[#f4f2ee]"
         >
           Keluar
         </button>
@@ -65,7 +65,7 @@ export default function DashboardPage() {
 
       <Link
         to="/admin/new"
-        className="mt-6 flex min-h-[52px] w-full items-center justify-center bg-black text-xs uppercase tracking-widest text-[#f4f2ee] transition active:bg-[#ff3b00] md:w-fit md:px-8 md:hover:bg-[#ff3b00]"
+        className="mt-6 flex min-h-[42px] w-full items-center justify-center bg-black text-xs uppercase tracking-widest text-[#f4f2ee] transition active:bg-[#ff3b00] md:w-fit md:px-8 md:hover:bg-[#ff3b00]"
       >
         + Tambah Karya
       </Link>
@@ -113,7 +113,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => handleDelete(work)}
-                className="min-h-[44px] shrink-0 border border-red-300 px-3 text-[11px] uppercase tracking-widest text-red-700 transition active:bg-red-700 active:text-white"
+                className="min-h-[34px] shrink-0 border border-red-300 px-3 text-[11px] uppercase tracking-widest text-red-700 transition active:bg-red-700 active:text-white"
               >
                 Hapus
               </button>
