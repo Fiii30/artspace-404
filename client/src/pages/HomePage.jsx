@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 
 export default function HomePage() {
-  
   return (
     <main>
       <section className="px-5 pb-16 pt-12 md:px-10 md:pb-32 md:pt-10">
@@ -83,9 +82,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section>
-        
-      </section>
+      <section></section>
     </main>
   );
 }

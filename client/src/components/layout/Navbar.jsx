@@ -124,6 +124,7 @@ export default function Navbar() {
               <li>
                 <NavLink
                   to="/admin"
+                  onClick={closeMenu}
                   className="block py-4 text-2xl font-extrabold uppercase tracking-tight"
                 >
                   Admin

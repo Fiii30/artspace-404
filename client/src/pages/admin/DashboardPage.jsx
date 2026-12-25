@@ -2,29 +2,59 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getAllArtwork } from "../../services/artworkService";
 import { deleteArtwork } from "../../services/adminArtworkService";
+import {
+  getCollections,
+  deleteCollection,
+} from "../../services/collectionService";
 import { useAuth } from "../../context/AuthContext";
+import CollectionCover from "../../components/gallery/CollectionCover";
+
+const TABS = [
+  { key: "works", label: "Karya" },
+  { key: "collections", label: "Collection" },
+];
 
 export default function DashboardPage() {
   const { logout } = useAuth();
+
+  const [tab, setTab] = useState("works");
   const [works, setWorks] = useState([]);
+  const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  async function loadWorks() {
-    setLoading(true);
-
-    try {
-      const data = await getAllArtwork();
-      setWorks(data);
-    } catch {
-      setError("Gagal memuat karya.");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [collectionError, setCollectionError] = useState("");
 
   useEffect(() => {
-    loadWorks();
+    let active = true;
+
+    async function load() {
+      const [workResult, collectionResult] = await Promise.allSettled([
+        getAllArtwork(),
+        getCollections(),
+      ]);
+
+      if (!active) return;
+
+      if (workResult.status === "fulfilled") {
+        setWorks(workResult.value);
+      } else {
+        setError("Gagal memuat karya.");
+      }
+
+      if (collectionResult.status === "fulfilled") {
+        setCollections(collectionResult.value);
+      } else {
+        setCollectionError("Gagal memuat collection.");
+      }
+
+      setLoading(false);
+    }
+
+    load();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleDelete(work) {
@@ -41,6 +71,24 @@ export default function DashboardPage() {
       window.alert("Gagal menghapus karya.");
     }
   }
+
+  async function handleDeleteCollection(item) {
+    const confirmed = window.confirm(
+      `Hapus collection "${item.name}"? Artwork aslinya tidak ikut terhapus.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteCollection(item.id);
+      setCollections((prev) => prev.filter((x) => x.id !== item.id));
+    } catch {
+      window.alert("Gagal menghapus collection.");
+    }
+  }
+
+  const isWorks = tab === "works";
+  const list = isWorks ? works : collections;
 
   return (
     <main className="px-5 py-10 md:px-10 md:py-16">
@@ -63,63 +111,133 @@ export default function DashboardPage() {
         </button>
       </div>
 
+      <div className="mt-6 grid grid-cols-2 border-b border-neutral-300">
+        {TABS.map((item) => {
+          const count =
+            item.key === "works" ? works.length : collections.length;
+          const active = tab === item.key;
+
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key)}
+              className={`min-h-[44px] border-b-2 text-xs uppercase tracking-widest transition ${
+                active
+                  ? "border-black font-bold text-black"
+                  : "border-transparent text-neutral-500"
+              }`}
+            >
+              {item.label} ({count})
+            </button>
+          );
+        })}
+      </div>
+
       <Link
-        to="/admin/new"
+        to={isWorks ? "/admin/new" : "/admin/collections/new"}
         className="mt-6 flex min-h-[42px] w-full items-center justify-center bg-black text-xs uppercase tracking-widest text-[#f4f2ee] transition active:bg-[#ff3b00] md:w-fit md:px-8 md:hover:bg-[#ff3b00]"
       >
-        + Tambah Karya
+        {isWorks ? "+ Tambah Karya" : "+ Tambah Collection"}
       </Link>
 
       {loading && <p className="mt-8 text-sm text-neutral-500">Memuat...</p>}
 
-      {error && <p className="mt-8 text-sm text-red-700">{error}</p>}
-
-      {!loading && !error && works.length === 0 && (
-        <p className="mt-8 text-sm text-neutral-500">
-          Belum ada karya. Mulai dengan menambah karya.
-        </p>
+      {isWorks && error && <p className="mt-8 text-sm text-red-700">{error}</p>}
+      {!isWorks && collectionError && (
+        <p className="mt-8 text-sm text-red-700">{collectionError}</p>
       )}
 
-      <div className="mt-6 grid gap-3">
-        {works.map((work) => {
-          const cover =
-            work.media?.find((item) => item.is_cover) ?? work.media?.[0];
+      {!loading &&
+        list.length === 0 &&
+        !(isWorks ? error : collectionError) && (
+          <p className="mt-8 text-sm text-neutral-500">
+            {isWorks
+              ? "Belum ada karya. Mulai dengan menambah karya."
+              : "Belum ada collection. Mulai dengan menambah collection."}
+          </p>
+        )}
 
-          return (
+      <div className="mt-6 grid gap-3">
+        {isWorks &&
+          works.map((work) => {
+            const cover =
+              work.media?.find((item) => item.is_cover) ?? work.media?.[0];
+
+            return (
+              <div
+                key={work.id}
+                className="flex items-center gap-3 border border-neutral-300 p-3"
+              >
+                <div className="h-16 w-16 shrink-0 overflow-hidden bg-neutral-200">
+                  {cover && (
+                    <img
+                      src={cover.url}
+                      alt={work.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold uppercase tracking-tight">
+                    {work.title}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] uppercase tracking-widest text-neutral-500">
+                    {work.location ?? "Unknown"} · {work.year ?? "-"}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleDelete(work)}
+                  className="min-h-[34px] shrink-0 border border-red-300 px-3 text-[11px] uppercase tracking-widest text-red-700 transition active:bg-red-700 active:text-white"
+                >
+                  Hapus
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleDeleteWork(work)}
+                  className="min-h-[34px] shrink-0 border border-red-300 px-3 text-[11px] uppercase tracking-widest text-red-700 transition active:bg-red-700 active:text-white"
+                >
+                  Hapus
+                </button>
+              </div>
+            );
+          })}
+
+        {!isWorks &&
+          collections.map((item) => (
             <div
-              key={work.id}
+              key={item.id}
               className="flex items-center gap-3 border border-neutral-300 p-3"
             >
-              <div className="h-16 w-16 shrink-0 overflow-hidden bg-neutral-200">
-                {cover && (
-                  <img
-                    src={cover.url}
-                    alt={work.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                )}
+              <div className="w-16 shrink-0 overflow-hidden">
+                <CollectionCover covers={item.covers} name={item.name} />
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold uppercase tracking-tight">
-                  {work.title}
-                </p>
                 <p className="mt-0.5 truncate text-[11px] uppercase tracking-widest text-neutral-500">
-                  {work.location ?? "Unknown"} · {work.year ?? "-"}
+                  {item.artworks.length} artwork · {item.media?.length ?? 0}{" "}
+                  media
+                </p>
+                <p className="mt-0.5 truncate text-[11px] uppercase tracking-widest text-[#ff3b00]">
+                  {item.categories.map((c) => c.name).join(", ") ||
+                    "Tanpa kategori"}
                 </p>
               </div>
 
               <button
                 type="button"
-                onClick={() => handleDelete(work)}
+                onClick={() => handleDeleteCollection(item)}
                 className="min-h-[34px] shrink-0 border border-red-300 px-3 text-[11px] uppercase tracking-widest text-red-700 transition active:bg-red-700 active:text-white"
               >
                 Hapus
               </button>
             </div>
-          );
-        })}
+          ))}
       </div>
     </main>
   );

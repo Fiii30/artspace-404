@@ -5,6 +5,8 @@ import "dotenv/config";
 import artworkRoutes from "./routes/artworkRoutes.js";
 import mediaRoutes from "./routes/mediaRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import collectionRoutes from "./routes/collectionsRoutes.js";
+import categoryRoutes from "./routes/categoryRoutes.js";
 
 const app = express();
 
@@ -24,6 +26,8 @@ app.get("/", (req, res) => {
 app.use("/api/artwork", artworkRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/collections", collectionRoutes);
+app.use("/api/categories", categoryRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
