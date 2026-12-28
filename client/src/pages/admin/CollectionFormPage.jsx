@@ -8,13 +8,45 @@ import {
   addCollectionMedia,
 } from "../../services/collectionService";
 
+const MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 1 MB
+const MAX_VIDEO_SIZE = 10 * 1024 * 1024; // 10 MB
+
 const inputClass =
   "min-h-[48px] border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-black";
 const labelClass = "text-[11px] uppercase tracking-widest text-neutral-500";
 
-function ExtraMediaRow({ extra, index, categories, onChange, onRemove }) {
+function ExtraMediaRow({
+  extra,
+  index,
+  categories,
+  onChange,
+  onRemove,
+  onError,
+}) {
   const isImage = extra.file?.type.startsWith("image/");
   const isVideo = extra.file?.type.startsWith("video/");
+
+  function handleFileChange(e) {
+    const file = e.target.files?.[0] ?? null;
+    e.target.value = "";
+
+    if (!file) return;
+
+    const fileIsVideo = file.type.startsWith("video/");
+    const maxSize = fileIsVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
+
+    if (file.size > maxSize) {
+      onError(
+        fileIsVideo
+          ? `Video "${file.name}" melebihi batas 10 MB.`
+          : `Foto "${file.name}" melebihi batas 1 MB.`,
+      );
+      return;
+    }
+
+    onError("");
+    onChange({ file });
+  }
 
   const previewUrl = useMemo(
     () => (isImage ? URL.createObjectURL(extra.file) : ""),
@@ -58,10 +90,7 @@ function ExtraMediaRow({ extra, index, categories, onChange, onRemove }) {
           <input
             type="file"
             accept="image/*,video/*"
-            onChange={(e) => {
-              onChange({ file: e.target.files?.[0] ?? null });
-              e.target.value = "";
-            }}
+            onChange={handleFileChange}
             className="sr-only"
           />
         </label>
@@ -69,17 +98,16 @@ function ExtraMediaRow({ extra, index, categories, onChange, onRemove }) {
         <div className="grid min-w-0 gap-2">
           <div className="flex items-center justify-between gap-2 text-xs text-neutral-500">
             <span className="truncate">
-              {extra.file ? extra.file.name : "Pilih foto atau video"}
+              {extra.file
+                ? extra.file.name
+                : "Pilih foto (maks. 1 MB) atau video (maks. 10 MB)"}
             </span>
             <label className="shrink-0 cursor-pointer text-[10px] uppercase tracking-widest text-black underline underline-offset-4 hover:text-[#ff3b00]">
               {extra.file ? "Ganti" : "Upload"}
               <input
                 type="file"
                 accept="image/*,video/*"
-                onChange={(e) => {
-                  onChange({ file: e.target.files?.[0] ?? null });
-                  e.target.value = "";
-                }}
+                onChange={handleFileChange}
                 className="sr-only"
               />
             </label>
@@ -285,7 +313,7 @@ export default function CollectionFormPage() {
         <div className="grid gap-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className={labelClass}>
-              Media tambahan ({extras.length}/2)
+              Media tambahan ({extras.length}/2, maks. 1 MB/foto · 10 MB/video)
             </span>
           </div>
 
@@ -297,6 +325,7 @@ export default function CollectionFormPage() {
               categories={categories}
               onChange={(patch) => updateExtra(index, patch)}
               onRemove={() => removeExtra(index)}
+              onError={setError}
             />
           ))}
 

@@ -55,6 +55,13 @@ export async function createArtwork(req, res) {
       });
     }
 
+    if (req.file && req.file.size > 1 * 1024 * 1024) {
+      return res.status(400).json({
+        success: false,
+        message: "Ukuran cover maksimal 1 MB.",
+      });
+    }
+
     // 1. Simpan karya dulu.
     const { data: artwork, error: artworkError } = await supabase
       .from("artwork")

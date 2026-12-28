@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import multer from "multer";
 import "dotenv/config";
 
 import artworkRoutes from "./routes/artworkRoutes.js";
@@ -34,6 +35,17 @@ app.use((req, res) => {
     success: false,
     message: "Endpoint tidak ditemukan.",
   });
+});
+
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+    return res.status(400).json({
+      success: false,
+      message: "Ukuran file melebihi batas (foto/cover maks. 1 MB, video maks. 10 MB).",
+    });
+  }
+
+  return next(err);
 });
 
 const port = process.env.PORT || 5000;

@@ -21,6 +21,20 @@ export async function addMedia(req, res) {
       });
     }
 
+    const maxSize =
+      media_type === "Video" ? 10 * 1024 * 1024 : 1 * 1024 * 1024;
+    const oversized = files.find((file) => file.size > maxSize);
+
+    if (oversized) {
+      return res.status(400).json({
+        success: false,
+        message:
+          media_type === "Video"
+            ? "Ukuran video maksimal 10 MB."
+            : "Ukuran setiap foto maksimal 1 MB.",
+      });
+    }
+
     // Batas: 10 gambar, 1 video per karya.
     const { data: existingMedia, error: countError } = await supabase
       .from("media")

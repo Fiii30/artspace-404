@@ -7,6 +7,9 @@ import {
 } from "../../services/adminArtworkService";
 import { getCategories } from "../../services/categoryService";
 
+const MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 1 MB
+const MAX_VIDEO_SIZE = 10 * 1024 * 1024; // 10 MB
+
 export default function ArtworkFormPage() {
   const navigate = useNavigate();
 
@@ -64,6 +67,59 @@ export default function ArtworkFormPage() {
   function updateField(event) {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleCoverChange(event) {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = "";
+
+    if (!file) return;
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError(`Cover "${file.name}" melebihi batas 1 MB.`);
+      return;
+    }
+
+    setError("");
+    setCover(file);
+  }
+
+  function handlePicturesChange(event) {
+    const incoming = Array.from(event.target.files ?? []);
+    event.target.value = "";
+
+    if (incoming.length === 0) return;
+
+    const valid = incoming.filter((file) => file.size <= MAX_IMAGE_SIZE);
+    const rejectedCount = incoming.length - valid.length;
+
+    if (rejectedCount > 0) {
+      setError(`${rejectedCount} foto dilewati karena melebihi batas 1 MB.`);
+    } else {
+      setError("");
+    }
+
+    if (valid.length > 0) {
+      setPictures((prev) => [...prev, ...valid].slice(0, 5));
+    }
+  }
+
+  function handleVideoChange(event) {
+    const file = event.target.files?.[0] ?? null;
+
+    if (!file) {
+      setVideo(null);
+      return;
+    }
+
+    if (file.size > MAX_VIDEO_SIZE) {
+      setError(`Video "${file.name}" melebihi batas 10 MB.`);
+      event.target.value = "";
+      return;
+    }
+
+    setError("");
+    setVideo(file);
   }
 
   async function handleSubmit(event) {
@@ -174,7 +230,7 @@ export default function ArtworkFormPage() {
 
         <div className="grid gap-1.5">
           <span className="text-[11px] uppercase tracking-widest text-neutral-500">
-            Cover (wajib)
+            Cover (wajib, maks. 1 MB)
           </span>
           <div className="flex items-center gap-3">
             {coverPreview ? (
@@ -202,10 +258,7 @@ export default function ArtworkFormPage() {
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(event) => {
-                    setCover(event.target.files?.[0] ?? null);
-                    event.target.value = "";
-                  }}
+                  onChange={handleCoverChange}
                   className="sr-only"
                 />
               </label>
@@ -219,16 +272,13 @@ export default function ArtworkFormPage() {
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={(event) => {
-                        setCover(event.target.files?.[0] ?? null);
-                        event.target.value = "";
-                      }}
+                      onChange={handleCoverChange}
                       className="sr-only"
                     />
                   </label>
                 </>
               ) : (
-                <p>Pilih gambar cover utama.</p>
+                <p>Pilih gambar cover utama (maks. 1 MB).</p>
               )}
             </div>
           </div>
@@ -236,7 +286,7 @@ export default function ArtworkFormPage() {
 
         <div className="grid gap-1.5">
           <span className="text-[11px] uppercase tracking-widest text-neutral-500">
-            Foto tambahan ({pictures.length}/5)
+            Foto tambahan ({pictures.length}/5, maks. 1 MB/foto)
           </span>
           <div className="flex flex-wrap gap-2">
             {picturePreviews.map((item, index) => (
@@ -272,11 +322,7 @@ export default function ArtworkFormPage() {
                   type="file"
                   accept="image/*"
                   multiple
-                  onChange={(event) => {
-                    const incoming = Array.from(event.target.files ?? []);
-                    setPictures((prev) => [...prev, ...incoming].slice(0, 5));
-                    event.target.value = "";
-                  }}
+                  onChange={handlePicturesChange}
                   className="sr-only"
                 />
               </label>
@@ -286,12 +332,12 @@ export default function ArtworkFormPage() {
 
         <label className="grid gap-1.5">
           <span className="text-[11px] uppercase tracking-widest text-neutral-500">
-            Video (opsional)
+            Video (opsional, maks. 10 MB)
           </span>
           <input
             type="file"
             accept="video/*"
-            onChange={(event) => setVideo(event.target.files?.[0] ?? null)}
+            onChange={handleVideoChange}
             className="text-sm"
           />
         </label>

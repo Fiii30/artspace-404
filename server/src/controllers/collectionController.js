@@ -161,6 +161,16 @@ export async function addCollectionMedia(req, res) {
     }
 
     const isVideo = req.file.mimetype.startsWith("video/");
+    const maxSize = isVideo ? 10 * 1024 * 1024 : 1 * 1024 * 1024;
+
+    if (req.file.size > maxSize) {
+      return res.status(400).json({
+        success: false,
+        message: isVideo
+          ? "Ukuran video maksimal 10 MB."
+          : "Ukuran setiap foto maksimal 1 MB.",
+      });
+    }
     const ext = req.file.originalname.split(".").pop();
     const path = `collections/${id}/${Date.now()}.${ext}`;
 
