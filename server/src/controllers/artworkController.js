@@ -4,7 +4,7 @@ export async function getAllArtwork(req, res) {
   try {
     const { data, error } = await supabase
       .from("artwork")
-      .select("*, media(*)")
+      .select("*, category:categories(id, name), media(*)")
       .order("created_at", { ascending: false });
 
     if (error) throw error;
@@ -23,7 +23,7 @@ export async function getArtworkById(req, res) {
   try {
     const { data, error } = await supabase
       .from("artwork")
-      .select("*, media(*)")
+      .select("*, category:categories(id, name), media(*)")
       .eq("id", req.params.id)
       .single();
 

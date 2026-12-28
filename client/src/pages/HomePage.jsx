@@ -1,6 +1,24 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getCategories } from "../services/categoryService";
 
 export default function HomePage() {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+
+    getCategories()
+      .then((data) => {
+        if (active) setCategories(data);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <main>
       <section className="px-5 pb-16 pt-12 md:px-10 md:pb-32 md:pt-10">
@@ -28,6 +46,31 @@ export default function HomePage() {
         >
           View Gallery
         </Link>
+      </section>
+
+      <section className="border-t border-neutral-300 px-5 py-8 md:px-10 md:py-10">
+        <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-neutral-500 md:text-xs">
+          Explore by Category
+        </p>
+
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/gallery"
+            className="inline-flex min-h-[38px] items-center border border-black bg-black px-4 text-[11px] uppercase tracking-widest text-[#f4f2ee] transition hover:border-[#ff3b00] hover:bg-[#ff3b00]"
+          >
+            Semua
+          </Link>
+
+          {categories.map((category) => (
+            <Link
+              key={category.id}
+              to={`/gallery?category=${encodeURIComponent(category.id)}`}
+              className="inline-flex min-h-[38px] items-center border border-neutral-400 px-4 text-[11px] uppercase tracking-widest text-neutral-700 transition hover:border-black hover:bg-black hover:text-[#f4f2ee]"
+            >
+              {category.name}
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="border-t border-neutral-300 px-5 py-12 md:px-10 md:py-16">

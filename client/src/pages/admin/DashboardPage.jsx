@@ -182,8 +182,11 @@ export default function DashboardPage() {
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold uppercase tracking-tight">
-                    {work.title} - <p className="text-xs font-normal capitalize ">{work.artist || "Tanpa Kategori"}</p>
+                    {work.title}
                   </p>
+                  <span className="text-xs font-normal capitalize">
+                    {work.category?.name || "Tanpa Kategori"}
+                  </span>
                   <p className="mt-0.5 truncate text-[11px] uppercase tracking-widest text-neutral-500">
                     {work.location ?? "Unknown"} · {work.year ?? "-"}
                   </p>

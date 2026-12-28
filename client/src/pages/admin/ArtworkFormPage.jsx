@@ -92,7 +92,11 @@ export default function ArtworkFormPage() {
       const created = await createArtwork(payload);
 
       if (pictures.length > 0 || video) {
-        await uploadArtworkMedia(created.id, { pictures, video });
+        await uploadArtworkMedia(created.id, {
+          pictures,
+          video,
+          category_id: form.category_id,
+        });
       }
 
       navigate("/admin");

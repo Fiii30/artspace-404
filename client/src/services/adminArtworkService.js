@@ -21,6 +21,9 @@ export async function uploadArtworkMedia(id, files) {
       pictureForm.append("files", file);
     });
     pictureForm.append("media_type", "Picture");
+    if (files.category_id) {
+      pictureForm.append("category_id", files.category_id);
+    }
 
     const response = await api.post(`/media/artwork/${id}`, pictureForm, {
       headers: { "Content-Type": "multipart/form-data" },
@@ -32,6 +35,9 @@ export async function uploadArtworkMedia(id, files) {
     const videoForm = new FormData();
     videoForm.append("files", files.video);
     videoForm.append("media_type", "Video");
+    if (files.category_id) {
+      videoForm.append("category_id", files.category_id);
+    }
 
     const response = await api.post(`/media/artwork/${id}`, videoForm, {
       headers: { "Content-Type": "multipart/form-data" },
