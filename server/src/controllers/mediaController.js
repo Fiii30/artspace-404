@@ -4,7 +4,7 @@ import { uploadToStorage } from "../services/storageService.js";
 export async function addMedia(req, res) {
   try {
     const { id } = req.params;
-    const { media_type, category } = req.body;
+    const { media_type, category_id } = req.body;
     const files = req.files || [];
 
     if (!files.length) {
@@ -63,7 +63,7 @@ export async function addMedia(req, res) {
           artwork_id: id,
           url,
           media_type,
-          category: category || null,
+          category_id: category_id || null,
         })
         .select("*")
         .single();

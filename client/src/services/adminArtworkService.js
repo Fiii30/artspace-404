@@ -13,21 +13,31 @@ export async function deleteArtwork(id) {
 }
 
 export async function uploadArtworkMedia(id, files) {
-  const form = new FormData();
+  const results = [];
 
-  files.pictures.forEach((file) => {
-    form.append("files", file);
-    form.append("media_type", "Picture");
-  });
+  if (files.pictures.length > 0) {
+    const pictureForm = new FormData();
+    files.pictures.forEach((file) => {
+      pictureForm.append("files", file);
+    });
+    pictureForm.append("media_type", "Picture");
 
-  if (files.video) {
-    form.append("files", files.video);
-    form.append("media_type", "Video");
+    const response = await api.post(`/media/artwork/${id}`, pictureForm, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    results.push(response.data);
   }
 
-  const response = await api.post(`/media/artwork/${id}`, form, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  if (files.video) {
+    const videoForm = new FormData();
+    videoForm.append("files", files.video);
+    videoForm.append("media_type", "Video");
 
-  return response.data;
+    const response = await api.post(`/media/artwork/${id}`, videoForm, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    results.push(response.data);
+  }
+
+  return results;
 }

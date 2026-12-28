@@ -1,5 +1,4 @@
 import { supabase } from "../config/supabaseClient.js";
-import { uploadToStorage } from "../services/storageService.js";
 
 export async function getAllArtwork(req, res) {
   try {
@@ -47,7 +46,7 @@ export async function getArtworkById(req, res) {
 
 export async function createArtwork(req, res) {
   try {
-    const { title, description, location, taken_at } = req.body;
+    const { title, description, location, taken_at, category_id } = req.body;
 
     if (!title) {
       return res.status(400).json({
@@ -64,6 +63,7 @@ export async function createArtwork(req, res) {
         description: description || null,
         location: location || null,
         taken_at: taken_at || null,
+        category_id: category_id || null,
       })
       .select()
       .single();
@@ -112,7 +112,7 @@ export async function createArtwork(req, res) {
         artwork_id: artwork.id,
         url: publicUrl.publicUrl,
         media_type: "Picture",
-        category: req.body.category || null,
+        category_id: category_id || null,
         is_cover: true,
       })
       .select()
