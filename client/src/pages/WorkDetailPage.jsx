@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { getArtworkById } from "../services/artworkService";
 import Lightbox from "../components/gallery/Lightbox";
+import { MoveLeft } from "lucide-react";
 
 export default function WorkDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [work, setWork] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,15 +67,25 @@ export default function WorkDetailPage() {
 
   return (
     <main className="px-5 py-10 md:px-10 md:py-16">
-      
-      <p className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">
-        {work.location ?? "Unknown"}
-        {work.taken_at ? ` · ${work.taken_at.slice(0, 4)}` : ""}
-      </p>
+      <button
+        type="button"
+        onClick={() =>
+          window.history.state?.idx > 0 ? navigate(-1) : navigate("/gallery")
+        }
+        className="mb-4 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-neutral-500 transition hover:text-[#ff3b00]"
+      >
+        <MoveLeft className="h-4 w-4" />
+        Back
+      </button>
 
       <h1 className="mt-2 text-3xl font-extrabold uppercase tracking-tight md:text-5xl">
         {work.title}
       </h1>
+
+      <p className="mt-2 text-[11px] uppercase tracking-[0.2em] text-neutral-500">
+        {work.location ?? "Unknown"}
+        {work.taken_at ? ` · ${work.taken_at.slice(0, 4)}` : ""}
+      </p>
 
       {cover && (
         <button

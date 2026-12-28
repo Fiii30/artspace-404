@@ -48,31 +48,6 @@ export default function HomePage() {
         </Link>
       </section>
 
-      <section className="border-t border-neutral-300 px-5 py-8 md:px-10 md:py-10">
-        <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-neutral-500 md:text-xs">
-          Explore by Category
-        </p>
-
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to="/gallery"
-            className="inline-flex min-h-[38px] items-center border border-black bg-black px-4 text-[11px] uppercase tracking-widest text-[#f4f2ee] transition hover:border-[#ff3b00] hover:bg-[#ff3b00]"
-          >
-            Semua
-          </Link>
-
-          {categories.map((category) => (
-            <Link
-              key={category.id}
-              to={`/gallery?category=${encodeURIComponent(category.id)}`}
-              className="inline-flex min-h-[38px] items-center border border-neutral-400 px-4 text-[11px] uppercase tracking-widest text-neutral-700 transition hover:border-black hover:bg-black hover:text-[#f4f2ee]"
-            >
-              {category.name}
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <section className="border-t border-neutral-300 px-5 py-12 md:px-10 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
           <div>
@@ -125,7 +100,30 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section></section>
+      <section className="border-t border-neutral-300 px-5 py-8 md:px-10 md:py-10">
+        <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-neutral-500 md:text-xs">
+          Explore by Category
+        </p>
+
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/gallery"
+            className="inline-flex min-h-[38px] items-center border border-black bg-black px-4 text-[11px] uppercase tracking-widest text-[#f4f2ee] transition hover:border-[#ff3b00] hover:bg-[#ff3b00]"
+          >
+            Semua
+          </Link>
+
+          {categories.map((category) => (
+            <Link
+              key={category.id}
+              to={`/gallery?category=${encodeURIComponent(category.id)}`}
+              className="inline-flex min-h-[38px] items-center border border-neutral-400 px-4 text-[11px] uppercase tracking-widest text-neutral-700 transition hover:border-black hover:bg-black hover:text-[#f4f2ee]"
+            >
+              {category.name}
+            </Link>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
