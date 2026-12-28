@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { ImagePlus, Plus, X } from "lucide-react";
 import {
   createArtwork,
   uploadArtworkMedia,
@@ -23,6 +24,28 @@ export default function ArtworkFormPage() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const coverPreview = useMemo(
+    () => (cover ? URL.createObjectURL(cover) : ""),
+    [cover],
+  );
+
+  const picturePreviews = useMemo(
+    () => pictures.map((file) => ({ file, url: URL.createObjectURL(file) })),
+    [pictures],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (coverPreview) URL.revokeObjectURL(coverPreview);
+    };
+  }, [coverPreview]);
+
+  useEffect(() => {
+    return () => {
+      picturePreviews.forEach((item) => URL.revokeObjectURL(item.url));
+    };
+  }, [picturePreviews]);
 
   useEffect(() => {
     let active = true;
@@ -145,32 +168,117 @@ export default function ArtworkFormPage() {
           />
         </label>
 
-        <label className="grid gap-1.5">
+        <div className="grid gap-1.5">
           <span className="text-[11px] uppercase tracking-widest text-neutral-500">
             Cover (wajib)
           </span>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(event) => setCover(event.target.files?.[0] ?? null)}
-            className="text-sm"
-          />
-        </label>
+          <div className="flex items-center gap-3">
+            {coverPreview ? (
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden border border-neutral-400 bg-neutral-200">
+                <img
+                  src={coverPreview}
+                  alt="Preview cover"
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setCover(null)}
+                  aria-label="Hapus cover"
+                  className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center bg-black/80 text-[#f4f2ee] transition hover:bg-[#ff3b00]"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex h-24 w-24 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-neutral-400 text-neutral-500 transition hover:border-black hover:text-black">
+                <ImagePlus className="h-5 w-5" />
+                <span className="text-[10px] uppercase tracking-widest">
+                  Cover
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(event) => {
+                    setCover(event.target.files?.[0] ?? null);
+                    event.target.value = "";
+                  }}
+                  className="sr-only"
+                />
+              </label>
+            )}
+            <div className="min-w-0 text-xs text-neutral-500">
+              {cover ? (
+                <>
+                  <p className="truncate text-neutral-800">{cover.name}</p>
+                  <label className="mt-1 inline-block cursor-pointer text-[11px] uppercase tracking-widest underline underline-offset-4 hover:text-[#ff3b00]">
+                    Ganti
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(event) => {
+                        setCover(event.target.files?.[0] ?? null);
+                        event.target.value = "";
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                </>
+              ) : (
+                <p>Pilih gambar cover utama.</p>
+              )}
+            </div>
+          </div>
+        </div>
 
-        <label className="grid gap-1.5">
+        <div className="grid gap-1.5">
           <span className="text-[11px] uppercase tracking-widest text-neutral-500">
-            Foto tambahan (maks. 5)
+            Foto tambahan ({pictures.length}/5)
           </span>
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={(event) =>
-              setPictures(Array.from(event.target.files ?? []).slice(0, 5))
-            }
-            className="text-sm"
-          />
-        </label>
+          <div className="flex flex-wrap gap-2">
+            {picturePreviews.map((item, index) => (
+              <div
+                key={`${item.file.name}-${item.file.lastModified}-${index}`}
+                className="relative h-20 w-20 overflow-hidden border border-neutral-400 bg-neutral-200"
+              >
+                <img
+                  src={item.url}
+                  alt={`Preview ${index + 1}`}
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPictures((prev) => prev.filter((_, i) => i !== index))
+                  }
+                  aria-label={`Hapus foto ${index + 1}`}
+                  className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center bg-black/80 text-[#f4f2ee] transition hover:bg-[#ff3b00]"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+
+            {pictures.length < 5 && (
+              <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-neutral-400 text-neutral-500 transition hover:border-black hover:text-black">
+                <Plus className="h-4 w-4" />
+                <span className="text-[10px] uppercase tracking-widest">
+                  Foto
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(event) => {
+                    const incoming = Array.from(event.target.files ?? []);
+                    setPictures((prev) => [...prev, ...incoming].slice(0, 5));
+                    event.target.value = "";
+                  }}
+                  className="sr-only"
+                />
+              </label>
+            )}
+          </div>
+        </div>
 
         <label className="grid gap-1.5">
           <span className="text-[11px] uppercase tracking-widest text-neutral-500">

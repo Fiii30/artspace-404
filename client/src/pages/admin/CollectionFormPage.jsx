@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Film, ImagePlus, Plus, X } from "lucide-react";
 import { getAllArtwork } from "../../services/artworkService";
 import { getCategories } from "../../services/categoryService";
 import {
@@ -11,6 +12,97 @@ const inputClass =
   "min-h-[48px] border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-black";
 const labelClass = "text-[11px] uppercase tracking-widest text-neutral-500";
 
+function ExtraMediaRow({ extra, index, categories, onChange, onRemove }) {
+  const isImage = extra.file?.type.startsWith("image/");
+  const isVideo = extra.file?.type.startsWith("video/");
+
+  const previewUrl = useMemo(
+    () => (isImage ? URL.createObjectURL(extra.file) : ""),
+    [extra.file, isImage],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  return (
+    <div className="grid gap-3 border border-neutral-300 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className={labelClass}>Media tambahan {index + 1}</span>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Hapus media tambahan ${index + 1}`}
+          className="inline-flex items-center gap-1 text-[10px] uppercase tracking-widest text-neutral-500 transition hover:text-red-700"
+        >
+          <X className="h-3.5 w-3.5" />
+          Hapus
+        </button>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-[auto_1fr] sm:items-center">
+        <label className="relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden border border-dashed border-neutral-400 text-neutral-500 transition hover:border-black hover:text-black">
+          {previewUrl ? (
+            <img
+              src={previewUrl}
+              alt={`Preview media ${index + 1}`}
+              className="h-full w-full object-cover"
+            />
+          ) : isVideo ? (
+            <Film className="h-5 w-5 text-black" />
+          ) : (
+            <ImagePlus className="h-5 w-5" />
+          )}
+          <input
+            type="file"
+            accept="image/*,video/*"
+            onChange={(e) => {
+              onChange({ file: e.target.files?.[0] ?? null });
+              e.target.value = "";
+            }}
+            className="sr-only"
+          />
+        </label>
+
+        <div className="grid min-w-0 gap-2">
+          <div className="flex items-center justify-between gap-2 text-xs text-neutral-500">
+            <span className="truncate">
+              {extra.file ? extra.file.name : "Pilih foto atau video"}
+            </span>
+            <label className="shrink-0 cursor-pointer text-[10px] uppercase tracking-widest text-black underline underline-offset-4 hover:text-[#ff3b00]">
+              {extra.file ? "Ganti" : "Upload"}
+              <input
+                type="file"
+                accept="image/*,video/*"
+                onChange={(e) => {
+                  onChange({ file: e.target.files?.[0] ?? null });
+                  e.target.value = "";
+                }}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          <select
+            value={extra.categoryId}
+            onChange={(e) => onChange({ categoryId: e.target.value })}
+            className="min-h-[40px] border border-neutral-400 bg-transparent px-3 text-sm outline-none focus:border-black"
+          >
+            <option value="">Tanpa kategori</option>
+            {categories.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CollectionFormPage() {
   const navigate = useNavigate();
 
@@ -19,10 +111,7 @@ export default function CollectionFormPage() {
   const [artworks, setArtworks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selected, setSelected] = useState([]);
-  const [extras, setExtras] = useState([
-    { file: null, categoryId: "" },
-    { file: null, categoryId: "" },
-  ]);
+  const [extras, setExtras] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -45,6 +134,18 @@ export default function CollectionFormPage() {
     setExtras((prev) =>
       prev.map((item, i) => (i === index ? { ...item, ...patch } : item)),
     );
+  }
+
+  function addExtra() {
+    setExtras((prev) =>
+      prev.length >= 2
+        ? prev
+        : [...prev, { id: crypto.randomUUID(), file: null, categoryId: "" }],
+    );
+  }
+
+  function removeExtra(index) {
+    setExtras((prev) => prev.filter((_, i) => i !== index));
   }
 
   async function handleSubmit(event) {
@@ -140,37 +241,35 @@ export default function CollectionFormPage() {
           </div>
         </fieldset>
 
-        {extras.map((extra, index) => (
-          <div key={index} className="grid gap-2 border border-neutral-300 p-3">
+        <div className="grid gap-2.5">
+          <div className="flex items-center justify-between gap-2">
             <span className={labelClass}>
-              Media tambahan {index + 1} (opsional)
+              Media tambahan ({extras.length}/2)
             </span>
-
-            <input
-              type="file"
-              accept="image/*,video/*"
-              onChange={(e) =>
-                updateExtra(index, { file: e.target.files?.[0] ?? null })
-              }
-              className="text-sm"
-            />
-
-            <select
-              value={extra.categoryId}
-              onChange={(e) =>
-                updateExtra(index, { categoryId: e.target.value })
-              }
-              className={inputClass}
-            >
-              <option value="">Tanpa kategori</option>
-              {categories.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
           </div>
-        ))}
+
+          {extras.map((extra, index) => (
+            <ExtraMediaRow
+              key={extra.id}
+              extra={extra}
+              index={index}
+              categories={categories}
+              onChange={(patch) => updateExtra(index, patch)}
+              onRemove={() => removeExtra(index)}
+            />
+          ))}
+
+          {extras.length < 2 && (
+            <button
+              type="button"
+              onClick={addExtra}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 border border-dashed border-neutral-400 text-[11px] uppercase tracking-widest text-neutral-600 transition hover:border-black hover:text-black"
+            >
+              <Plus className="h-4 w-4" />
+              Tambahkan media
+            </button>
+          )}
+        </div>
 
         {error && <p className="text-sm text-red-700">{error}</p>}
 
