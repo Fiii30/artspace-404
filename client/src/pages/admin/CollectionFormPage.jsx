@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Film, ImagePlus, Plus, X } from "lucide-react";
+import { Film, ImagePlus, Plus, Search, X } from "lucide-react";
 import { getAllArtwork } from "../../services/artworkService";
 import { getCategories } from "../../services/categoryService";
 import {
@@ -111,6 +111,7 @@ export default function CollectionFormPage() {
   const [artworks, setArtworks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selected, setSelected] = useState([]);
+  const [search, setSearch] = useState("");
   const [extras, setExtras] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -174,6 +175,17 @@ export default function CollectionFormPage() {
     }
   }
 
+  const filteredArtworks = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return artworks;
+
+    return artworks.filter(
+      (work) =>
+        work.title?.toLowerCase().includes(query) ||
+        work.location?.toLowerCase().includes(query),
+    );
+  }, [artworks, search]);
+
   return (
     <main className="px-5 py-10 md:px-10 md:py-16">
       <p className={labelClass}>Admin</p>
@@ -207,37 +219,66 @@ export default function CollectionFormPage() {
             Artwork ({selected.length} dipilih)
           </legend>
 
-          <div className="grid max-h-80 gap-2 overflow-y-auto border border-neutral-300 p-2">
-            {artworks.map((work) => {
-              const cover =
-                work.media?.find((m) => m.is_cover) ?? work.media?.[0];
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari artwork..."
+              className="min-h-[42px] w-full border border-neutral-400 bg-transparent pl-9 pr-9 text-sm outline-none focus:border-black"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Hapus pencarian"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 transition hover:text-black"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
 
-              return (
-                <label
-                  key={work.id}
-                  className="flex min-h-[56px] items-center gap-3 p-1"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(work.id)}
-                    onChange={() => toggleArtwork(work.id)}
-                    className="h-5 w-5"
-                  />
-                  <div className="h-12 w-12 shrink-0 bg-neutral-200">
-                    {cover && (
-                      <img
-                        src={cover.url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    )}
-                  </div>
-                  <span className="truncate text-sm font-bold uppercase">
-                    {work.title}
-                  </span>
-                </label>
-              );
-            })}
+          <div className="grid max-h-80 gap-2 overflow-y-auto border border-neutral-300 p-2">
+            {filteredArtworks.length === 0 ? (
+              <p className="py-4 text-center text-xs text-neutral-500">
+                {search.trim()
+                  ? "Artwork tidak ditemukan."
+                  : "Belum ada artwork."}
+              </p>
+            ) : (
+              filteredArtworks.map((work) => {
+                const cover =
+                  work.media?.find((m) => m.is_cover) ?? work.media?.[0];
+
+                return (
+                  <label
+                    key={work.id}
+                    className="flex min-h-[56px] items-center gap-3 p-1"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(work.id)}
+                      onChange={() => toggleArtwork(work.id)}
+                      className="h-5 w-5"
+                    />
+                    <div className="h-12 w-12 shrink-0 bg-neutral-200">
+                      {cover && (
+                        <img
+                          src={cover.url}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      )}
+                    </div>
+                    <span className="truncate text-sm font-bold uppercase">
+                      {work.title}
+                    </span>
+                  </label>
+                );
+              })
+            )}
           </div>
         </fieldset>
 
