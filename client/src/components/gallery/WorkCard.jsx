@@ -7,24 +7,26 @@ export default function WorkCard({ work }) {
     <Link to={`/work/${work.id}`} className="group block">
       <div className="overflow-hidden bg-neutral-200">
         {cover ? (
-          <img
-            src={cover.url}
-            alt={work.title}
-            loading="lazy"
-            className="aspect-4/5 w-full object-cover transition duration-500 md:grayscale md:group-hover:scale-105 md:group-hover:grayscale-0"
-          />
+          <div className="w-full aspect-4/3 overflow-hidden">
+              <img
+                src={cover.url}
+                alt="{work.title}"
+                className="w-full h-full object-cover"
+              />
+            </div>
         ) : (
-          <div className="aspect-4/5 w-full" />
+          <div className="aspect-4/3 w-full" />
         )}
       </div>
 
-      <h3 className="mt-2 line-clamp-2 text-sm font-bold uppercase leading-tight tracking-tight md:mt-3 md:text-base">
-        {work.title}
-      </h3>
-
-      <p className="mt-1 truncate text-[11px] uppercase tracking-widest text-neutral-500">
-        {work.location ?? "Unknown"}
-      </p>
+      <div className="flex justify-between items-center mt-1">
+        <p className="text-lg font-momo-trust-display">
+          {work.categories || "Tanpa kategori"}
+        </p>
+        <p className="text-[11px] uppercase tracking-widest text-neutral-500">
+          {work.location ?? "Unknown"}
+        </p>
+      </div>
     </Link>
   );
 }

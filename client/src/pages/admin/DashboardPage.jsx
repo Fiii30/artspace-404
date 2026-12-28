@@ -182,7 +182,7 @@ export default function DashboardPage() {
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold uppercase tracking-tight">
-                    {work.title}
+                    {work.title} - <p className="text-xs font-normal capitalize ">{work.artist || "Tanpa Kategori"}</p>
                   </p>
                   <p className="mt-0.5 truncate text-[11px] uppercase tracking-widest text-neutral-500">
                     {work.location ?? "Unknown"} · {work.year ?? "-"}
@@ -192,14 +192,6 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => handleDelete(work)}
-                  className="min-h-[34px] shrink-0 border border-red-300 px-3 text-[11px] uppercase tracking-widest text-red-700 transition active:bg-red-700 active:text-white"
-                >
-                  Hapus
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleDeleteWork(work)}
                   className="min-h-[34px] shrink-0 border border-red-300 px-3 text-[11px] uppercase tracking-widest text-red-700 transition active:bg-red-700 active:text-white"
                 >
                   Hapus

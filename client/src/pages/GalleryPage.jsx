@@ -57,7 +57,7 @@ export default function GalleryPage() {
         </p>
       )}
 
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:mt-12 md:grid-cols-3 md:gap-8">
+      <div className="px-1 py-12 grid gap-3 sm:gap-5 md:mt-12 md:grid-cols-3 md:gap-8">
         {works.map((work) => (
           <WorkCard key={work.id} work={work} />
         ))}

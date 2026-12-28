@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getArtworkById } from "../services/artworkService";
 import Lightbox from "../components/gallery/Lightbox";
-import { MoveRight } from "lucide-react";
 
 export default function WorkDetailPage() {
   const { id } = useParams();
