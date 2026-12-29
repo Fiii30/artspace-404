@@ -19,6 +19,27 @@ export async function getAllArtwork(req, res) {
   }
 }
 
+export async function getPinnedArtwork(req, res) {
+  try {
+    const { data, error } = await supabase
+      .from("artwork")
+      .select("*, category:categories(id, name), media(*)")
+      .eq("is_pinned", true)
+      .order("created_at", { ascending: false })
+      .limit(3);
+
+    if (error) throw error;
+
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    console.error("Get pinned artwork error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Gagal mengambil karya unggulan.",
+    });
+  }
+}
+
 export async function getArtworkById(req, res) {
   try {
     const { data, error } = await supabase
@@ -141,6 +162,70 @@ export async function createArtwork(req, res) {
     return res.status(500).json({
       success: false,
       message: error.message,
+    });
+  }
+}
+
+export async function togglePinArtwork(req, res) {
+  try {
+    const { id } = req.params;
+
+    const { data: existing, error: fetchError } = await supabase
+      .from("artwork")
+      .select("id, is_pinned")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (fetchError) {
+      throw fetchError;
+    }
+
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Karya tidak ditemukan.",
+      });
+    }
+
+    const nextPinned = !existing.is_pinned;
+
+    if (nextPinned) {
+      const { count, error: countError } = await supabase
+        .from("artwork")
+        .select("id", { count: "exact", head: true })
+        .eq("is_pinned", true);
+
+      if (countError) throw countError;
+
+      if (count >= 3) {
+        return res.status(400).json({
+          success: false,
+          message: "Maksimal 3 karya yang bisa di-pin ke homepage.",
+        });
+      }
+    }
+
+    const { data, error } = await supabase
+      .from("artwork")
+      .update({ is_pinned: nextPinned })
+      .eq("id", id)
+      .select("*, category:categories(id, name), media(*)")
+      .single();
+
+    if (error) throw error;
+
+    return res.status(200).json({
+      success: true,
+      message: nextPinned
+        ? "Karya berhasil di-pin ke homepage."
+        : "Pin karya dilepas.",
+      data,
+    });
+  } catch (error) {
+    console.error("Toggle pin artwork error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Gagal mengubah status pin.",
     });
   }
 }

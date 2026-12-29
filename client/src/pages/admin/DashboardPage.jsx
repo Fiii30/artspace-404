@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Pin } from "lucide-react";
 import { getAllArtwork } from "../../services/artworkService";
-import { deleteArtwork } from "../../services/adminArtworkService";
+import {
+  deleteArtwork,
+  togglePinArtwork,
+} from "../../services/adminArtworkService";
 import {
   getCollections,
   deleteCollection,
@@ -23,6 +27,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [collectionError, setCollectionError] = useState("");
+  const [pinningId, setPinningId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -57,6 +62,23 @@ export default function DashboardPage() {
     };
   }, []);
 
+  async function handleTogglePin(work) {
+    setPinningId(work.id);
+
+    try {
+      const updated = await togglePinArtwork(work.id);
+      setWorks((prev) =>
+        prev.map((item) => (item.id === work.id ? updated : item)),
+      );
+    } catch (err) {
+      window.alert(
+        err?.response?.data?.message || "Gagal mengubah status pin.",
+      );
+    } finally {
+      setPinningId(null);
+    }
+  }
+
   async function handleDelete(work) {
     const confirmed = window.confirm(
       `Hapus "${work.title}"? Tindakan ini tidak bisa dibatalkan.`,
@@ -89,6 +111,7 @@ export default function DashboardPage() {
 
   const isWorks = tab === "works";
   const list = isWorks ? works : collections;
+  const pinnedCount = works.filter((item) => item.is_pinned).length;
 
   return (
     <main className="px-5 py-10 md:px-10 md:py-16">
@@ -134,12 +157,21 @@ export default function DashboardPage() {
         })}
       </div>
 
-      <Link
-        to={isWorks ? "/admin/new" : "/admin/collections/new"}
-        className="mt-6 flex min-h-[42px] w-full items-center justify-center bg-black text-xs uppercase tracking-widest text-[#f4f2ee] transition active:bg-[#ff3b00] md:w-fit md:px-8 md:hover:bg-[#ff3b00]"
-      >
-        {isWorks ? "+ Tambah Karya" : "+ Tambah Collection"}
-      </Link>
+      <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <Link
+          to={isWorks ? "/admin/new" : "/admin/collections/new"}
+          className="flex min-h-[42px] w-full items-center justify-center bg-black text-xs uppercase tracking-widest text-[#f4f2ee] transition active:bg-[#ff3b00] md:w-fit md:px-8 md:hover:bg-[#ff3b00]"
+        >
+          {isWorks ? "+ Tambah Karya" : "+ Tambah Collection"}
+        </Link>
+
+        {isWorks && (
+          <p className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-neutral-500">
+            <Pin className="h-3.5 w-3.5" />
+            Pin Homepage: {pinnedCount}/3
+          </p>
+        )}
+      </div>
 
       {loading && <p className="mt-8 text-sm text-neutral-500">Memuat...</p>}
 
@@ -192,13 +224,36 @@ export default function DashboardPage() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleDelete(work)}
-                  className="min-h-[34px] shrink-0 border border-red-300 px-3 text-[11px] uppercase tracking-widest text-red-700 transition active:bg-red-700 active:text-white"
-                >
-                  Hapus
-                </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={pinningId === work.id}
+                    onClick={() => handleTogglePin(work)}
+                    aria-label={
+                      work.is_pinned
+                        ? `Lepas pin ${work.title}`
+                        : `Pin ${work.title} ke homepage`
+                    }
+                    className={`inline-flex min-h-[34px] items-center gap-1 border px-3 text-[11px] uppercase tracking-widest transition disabled:opacity-50 ${
+                      work.is_pinned
+                        ? "border-[#ff3b00] bg-[#ff3b00] text-[#f4f2ee]"
+                        : "border-neutral-400 text-neutral-600 hover:border-black hover:text-black"
+                    }`}
+                  >
+                    <Pin className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">
+                      {work.is_pinned ? "Dipin" : "Pin"}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(work)}
+                    className="min-h-[34px] shrink-0 border border-red-300 px-3 text-[11px] uppercase tracking-widest text-red-700 transition active:bg-red-700 active:text-white"
+                  >
+                    Hapus
+                  </button>
+                </div>
               </div>
             );
           })}

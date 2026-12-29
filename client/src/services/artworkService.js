@@ -5,6 +5,11 @@ export async function getAllArtwork() {
   return response.data.data;
 }
 
+export async function getPinnedArtwork() {
+  const response = await api.get("/artwork/pinned");
+  return response.data.data;
+}
+
 export async function getArtworkById(id) {
   const response = await api.get(`/artwork/${id}`);
   return response.data.data;

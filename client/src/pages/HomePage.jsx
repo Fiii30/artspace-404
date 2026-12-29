@@ -1,18 +1,33 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCategories } from "../services/categoryService";
+import { getPinnedArtwork } from "../services/artworkService";
 
 export default function HomePage() {
   const [categories, setCategories] = useState([]);
+  const [pinnedWorks, setPinnedWorks] = useState([]);
 
   useEffect(() => {
     let active = true;
 
-    getCategories()
-      .then((data) => {
-        if (active) setCategories(data);
-      })
-      .catch(() => {});
+    async function load() {
+      const [categoryResult, pinnedResult] = await Promise.allSettled([
+        getCategories(),
+        getPinnedArtwork(),
+      ]);
+
+      if (!active) return;
+
+      if (categoryResult.status === "fulfilled") {
+        setCategories(categoryResult.value);
+      }
+
+      if (pinnedResult.status === "fulfilled") {
+        setPinnedWorks(pinnedResult.value ?? []);
+      }
+    }
+
+    load();
 
     return () => {
       active = false;
@@ -49,55 +64,42 @@ export default function HomePage() {
       </section>
 
       <section className="border-t border-neutral-300 px-5 py-12 md:px-10 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
-          <div>
-            <div className="w-full aspect-4/3 overflow-hidden">
-              <img
-                src="assets/tangsel-02.jpg"
-                alt="Tagging"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="flex justify-between items-center mt-1">
-              <p className="text-lg font-momo-trust-display">Tagging</p>
-              <p className="text-[11px] uppercase tracking-widest text-neutral-500">
-                Jakarta Barat
-              </p>
-            </div>
-          </div>
+        {pinnedWorks.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-10">
+            {pinnedWorks.slice(0, 3).map((work) => {
+              const cover =
+                work.media?.find((item) => item.is_cover) ?? work.media?.[0];
 
-          <div>
-            <div className="w-full aspect-4/3 overflow-hidden">
-              <img
-                src="assets/tangsel-04.jpg"
-                alt="Throw Up"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="flex justify-between items-center mt-1">
-              <p className="text-lg font-momo-trust-display">Throw Up</p>
-              <p className="text-[11px] uppercase tracking-widest text-neutral-500">
-                Jakarta Barat
-              </p>
-            </div>
+              return (
+                <Link
+                  key={work.id}
+                  to={`/work/${work.id}`}
+                  className="group block"
+                >
+                  <div className="aspect-4/3 w-full overflow-hidden bg-neutral-200">
+                    {cover && (
+                      <img
+                        src={cover.url}
+                        alt={work.title}
+                        className="h-full w-full object-cover transition md:group-hover:opacity-90"
+                      />
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <p className="truncate text-lg font-momo-trust-display transition group-hover:text-[#ff3b00]">
+                      {work.category?.name || work.title}
+                    </p>
+                    <p className="shrink-0 text-[11px] uppercase tracking-widest text-neutral-500">
+                      {work.location ?? "Unknown"}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
-
-          <div>
-            <div className="w-full aspect-4/3 overflow-hidden">
-              <img
-                src="assets/tangsel-02.jpg"
-                alt="Piece"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="flex justify-between items-center mt-1">
-              <p className="text-lg font-momo-trust-display">Piece</p>
-              <p className="text-[11px] uppercase tracking-widest text-neutral-500">
-                Jakarta Barat
-              </p>
-            </div>
-          </div>
-        </div>
+        ) : (
+          <h3 className="font-momo-trust-display uppercase">Belum ada Artwork yang di Pin</h3>
+        )}
       </section>
 
       <section className="border-t border-neutral-300 px-5 py-8 md:px-10 md:py-10">

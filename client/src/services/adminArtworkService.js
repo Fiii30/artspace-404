@@ -12,6 +12,11 @@ export async function deleteArtwork(id) {
   return response.data;
 }
 
+export async function togglePinArtwork(id) {
+  const response = await api.patch(`/artwork/${id}/pin`);
+  return response.data.data;
+}
+
 export async function uploadArtworkMedia(id, files) {
   const results = [];
 

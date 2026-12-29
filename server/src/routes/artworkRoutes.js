@@ -3,8 +3,10 @@ import multer from "multer";
 
 import {
   getAllArtwork,
+  getPinnedArtwork,
   getArtworkById,
   createArtwork,
+  togglePinArtwork,
   deleteArtwork,
 } from "../controllers/artworkController.js";
 
@@ -17,8 +19,10 @@ const upload = multer({
 });
 
 router.get("/", getAllArtwork);
+router.get("/pinned", getPinnedArtwork);
 router.get("/:id", getArtworkById);
 router.post("/", adminAuth, upload.single("cover"), createArtwork);
+router.patch("/:id/pin", adminAuth, togglePinArtwork);
 router.delete("/:id", adminAuth, deleteArtwork);
 
 export default router;
