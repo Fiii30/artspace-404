@@ -201,11 +201,11 @@ export default function GalleryPage() {
               >
                 <CollectionCover covers={item.covers} name={item.name} />
                 <div className="mt-2">
-                  <p className="truncate text-lg font-momo-trust-display transition group-hover:text-[#ff3b00]">
+                  <p className="truncate tracking-tighter text-lg font-momo-trust-display transition group-hover:text-[#ff3b00]">
                     {item.name}
                   </p>
                   <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] uppercase tracking-widest">
-                    <span className="truncate text-[#ff3b00]">
+                    <span className="truncate text-[#ff3b00] font-mono">
                       {(item.categories ?? []).map((c) => c.name).join(", ") ||
                         "Tanpa kategori"}
                     </span>

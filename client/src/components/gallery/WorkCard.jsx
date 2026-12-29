@@ -20,7 +20,7 @@ export default function WorkCard({ work }) {
       </div>
 
       <div className="flex justify-between items-center mt-1">
-        <p className="text-lg font-momo-trust-display">
+        <p className="text-lg font-mono font-extrabold">
           {work.category?.name || "Tanpa kategori"}
         </p>
         <p className="text-[11px] uppercase tracking-widest text-neutral-500">

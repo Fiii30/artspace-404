@@ -6,7 +6,6 @@ const links = [
   { label: "Home", to: "/" },
   { label: "Gallery", to: "/gallery" },
   { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
 ];
 
 export default function Navbar() {

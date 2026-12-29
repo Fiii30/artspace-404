@@ -48,7 +48,7 @@ export default function HomePage() {
             className="w-auto md:mx-5 md:object-left md:w-xl"
           />
 
-          <p className="font-outfit text-xl leading-relaxed tracking-tight text-neutral-700 md:text-2xl md:mr-25">
+          <p className="font-mono text-xl leading-relaxed tracking-tighter text-neutral-700 md:text-2xl md:mr-25">
             The Program Graffiti Machine (PGM) is a group of graffiti artists
             from a neighborhood in Jakarta, Indonesia. Formed by street kids who
             share a common interest in software development, and street art.
@@ -86,7 +86,7 @@ export default function HomePage() {
                     )}
                   </div>
                   <div className="mt-1 flex items-center justify-between gap-2">
-                    <p className="truncate text-lg font-momo-trust-display transition group-hover:text-[#ff3b00]">
+                    <p className="truncate text-lg font-mono font-extrabold transition group-hover:text-[#ff3b00]">
                       {work.category?.name || work.title}
                     </p>
                     <p className="shrink-0 text-[11px] uppercase tracking-widest text-neutral-500">
