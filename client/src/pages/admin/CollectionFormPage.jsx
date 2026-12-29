@@ -195,7 +195,7 @@ export default function CollectionFormPage() {
         }
       }
 
-      navigate("/admin/collections");
+      navigate("/admin");
     } catch {
       setError("Gagal menyimpan collection.");
     } finally {
