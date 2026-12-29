@@ -36,7 +36,7 @@ export default function CollectionDetailPage() {
   if (loading) {
     return (
       <main className="px-5 py-16 md:px-10">
-        <p className="text-sm text-neutral-500">Memuat collection...</p>
+        <p className="text-sm text-neutral-500">Loading collection...</p>
       </main>
     );
   }

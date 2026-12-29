@@ -6,24 +6,29 @@ import { getPinnedArtwork } from "../services/artworkService";
 export default function HomePage() {
   const [categories, setCategories] = useState([]);
   const [pinnedWorks, setPinnedWorks] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
 
     async function load() {
-      const [categoryResult, pinnedResult] = await Promise.allSettled([
-        getCategories(),
-        getPinnedArtwork(),
-      ]);
+      try {
+        const [categoryResult, pinnedResult] = await Promise.allSettled([
+          getCategories(),
+          getPinnedArtwork(),
+        ]);
 
-      if (!active) return;
+        if (!active) return;
 
-      if (categoryResult.status === "fulfilled") {
-        setCategories(categoryResult.value);
-      }
+        if (categoryResult.status === "fulfilled") {
+          setCategories(categoryResult.value);
+        }
 
-      if (pinnedResult.status === "fulfilled") {
-        setPinnedWorks(pinnedResult.value ?? []);
+        if (pinnedResult.status === "fulfilled") {
+          setPinnedWorks(pinnedResult.value ?? []);
+        }
+      } finally {
+        if (active) setLoading(false);
       }
     }
 
@@ -64,7 +69,24 @@ export default function HomePage() {
       </section>
 
       <section className="border-t border-neutral-300 px-5 py-12 md:px-10 md:py-16">
-        {pinnedWorks.length > 0 ? (
+        {loading ? (
+          <div>
+            <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-neutral-500">
+              Memuat karya...
+            </p>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-10">
+              {[0, 1, 2].map((item) => (
+                <div key={item} className="animate-pulse">
+                  <div className="aspect-4/3 w-full bg-neutral-200" />
+                  <div className="mt-2 flex items-center justify-between gap-4">
+                    <div className="h-5 w-1/2 bg-neutral-200" />
+                    <div className="h-3 w-1/4 bg-neutral-200" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : pinnedWorks.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-10">
             {pinnedWorks.slice(0, 3).map((work) => {
               const cover =
@@ -115,15 +137,26 @@ export default function HomePage() {
             Semua
           </Link>
 
-          {categories.map((category) => (
-            <Link
-              key={category.id}
-              to={`/gallery?category=${encodeURIComponent(category.id)}`}
-              className="inline-flex min-h-[38px] items-center border border-neutral-400 px-4 text-[11px] uppercase tracking-widest text-neutral-700 transition hover:border-black hover:bg-black hover:text-[#f4f2ee]"
-            >
-              {category.name}
-            </Link>
-          ))}
+          {loading ? (
+            <>
+              {[0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="h-[38px] w-24 animate-pulse border border-neutral-300 bg-neutral-200"
+                />
+              ))}
+            </>
+          ) : (
+            categories.map((category) => (
+              <Link
+                key={category.id}
+                to={`/gallery?category=${encodeURIComponent(category.id)}`}
+                className="inline-flex min-h-[38px] items-center border border-neutral-400 px-4 text-[11px] uppercase tracking-widest text-neutral-700 transition hover:border-black hover:bg-black hover:text-[#f4f2ee]"
+              >
+                {category.name}
+              </Link>
+            ))
+          )}
         </div>
       </section>
     </main>

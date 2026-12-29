@@ -173,7 +173,7 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {loading && <p className="mt-8 text-sm text-neutral-500">Memuat...</p>}
+      {loading && <p className="mt-8 text-sm text-neutral-500">Loading...</p>}
 
       {isWorks && error && <p className="mt-8 text-sm text-red-700">{error}</p>}
       {!isWorks && collectionError && (
