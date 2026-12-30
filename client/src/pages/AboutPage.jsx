@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Moon, Sparkles, Sun } from "lucide-react";
 
 const initial_crew = [
   {
@@ -81,13 +81,13 @@ const marqueeItems = [
 export default function AboutPage() {
   // null = tampilkan logo utama PGM, number = tampilkan throw-up pendiri terpilih
   const [spotlightIndex, setSpotlightIndex] = useState(null);
-  const activeFounder =
+  const [isDarkCanvas, setIsDarkCanvas] = useState(true);
+  const activecrew =
     spotlightIndex !== null ? initial_crew[spotlightIndex] : null;
 
   return (
     <main className="overflow-x-clip">
       {/* 1. Night Wall Banner */}
-      
 
       {/* 2. Split Identity Header */}
       <section className="border-b border-neutral-300 px-5 py-10 md:px-10 md:py-14">
@@ -133,51 +133,92 @@ export default function AboutPage() {
       {/* 3. What We Do + Interactive Logo / Crew Spotlight */}
       <section className="px-5 py-10 md:px-10 md:py-16">
         <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-12">
-          {/* Interactive Dark Poster Card */}
+          {/* Interactive Poster Card */}
           <div className="md:col-span-6">
-            <div className="relative overflow-hidden border-2 border-black bg-[#0d0d0d] shadow-[6px_6px_0_#111111]">
-              <div className="flex items-center justify-between border-b border-neutral-800 px-4 py-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-neutral-400">
+            <div
+              className={`relative overflow-hidden border-2 border-black shadow-[6px_6px_0_#111111] transition-colors duration-300 ${
+                isDarkCanvas ? "bg-[#0d0d0d]" : "bg-[#f4f2ee]"
+              }`}
+            >
+              <div
+                className={`flex items-center justify-between border-b px-4 py-2.5 text-[10px] font-mono uppercase tracking-[0.2em] transition-colors duration-300 ${
+                  isDarkCanvas
+                    ? "border-neutral-800 text-neutral-400"
+                    : "border-neutral-300 text-neutral-600"
+                }`}
+              >
                 <span className="inline-flex items-center gap-2">
                   <span
                     style={{
-                      backgroundColor: activeFounder?.accent ?? "#c9f400",
+                      backgroundColor: activecrew?.accent ?? "#c9f400",
                     }}
                     className="h-2 w-2 rounded-full"
                   />
-                  {activeFounder
-                    ? `crew_${activeFounder.initial.toLowerCase()}.png`
+                  {activecrew
+                    ? `crew_${activecrew.initial.toLowerCase()}.png`
                     : "pgm_crew.logo"}
                 </span>
+
                 <button
                   type="button"
-                  onClick={() => setSpotlightIndex(null)}
-                  className={`transition ${
-                    activeFounder
-                      ? "text-[#f4f2ee] underline underline-offset-4 hover:text-[#ff2e93]"
-                      : "text-neutral-600"
+                  role="switch"
+                  aria-checked={!isDarkCanvas}
+                  aria-label="Ubah background gelap atau terang"
+                  onClick={() => setIsDarkCanvas((prev) => !prev)}
+                  className={`inline-flex items-center gap-2 rounded-full border p-0.5 transition-colors duration-200 focus:outline-none ${
+                    isDarkCanvas
+                      ? "border-neutral-700 bg-neutral-900"
+                      : "border-neutral-400 bg-neutral-200"
                   }`}
                 >
-                  {activeFounder ? "Reset Logo" : "Main Piece"}
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-full transition-colors ${
+                      isDarkCanvas
+                        ? "bg-[#f4f2ee] text-black"
+                        : "text-neutral-500"
+                    }`}
+                  >
+                    <Moon className="h-3 w-3" />
+                  </span>
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-full transition-colors ${
+                      !isDarkCanvas
+                        ? "bg-black text-[#f4f2ee]"
+                        : "text-neutral-500"
+                    }`}
+                  >
+                    <Sun className="h-3 w-3" />
+                  </span>
                 </button>
               </div>
 
-              <div className="pgm-dot-grid relative flex aspect-[4/3] items-center justify-center p-6 md:p-10">
+              <div
+                className={`relative flex aspect-[4/3] items-center justify-center p-6 transition-colors duration-300 md:p-10 ${
+                  isDarkCanvas ? "pgm-dot-grid" : "pgm-dot-grid-light"
+                }`}
+              >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-4 top-3 font-staatliches text-5xl tracking-wider text-white/[0.06] md:text-6xl"
+                  className={`pointer-events-none absolute left-4 top-3 font-staatliches text-5xl tracking-wider transition-colors duration-300 md:text-6xl ${
+                    isDarkCanvas ? "text-white/[0.06]" : "text-black/[0.07]"
+                  }`}
                 >
-                  {activeFounder ? activeFounder.code : "PGM"}
+                  {activecrew ? activecrew.code : "PGM"}
                 </span>
 
                 <img
-                  key={activeFounder?.image ?? "/pgm.png"}
-                  src={activeFounder?.image ?? "/pgm.png"}
+                  key={activecrew?.image ?? "/pgm.png"}
+                  src={activecrew?.image ?? "/pgm.png"}
                   alt={
-                    activeFounder
-                      ? `PGM Crew ${activeFounder.initial}`
+                    activecrew
+                      ? `PGM Crew ${activecrew.initial}`
                       : "PGM Crew Logo"
                   }
-                  className="relative z-10 h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.9)] transition-transform duration-300"
+                  className={`relative z-10 h-full w-full object-contain transition-all duration-300 ${
+                    isDarkCanvas
+                      ? "drop-shadow-[0_14px_24px_rgba(0,0,0,0.9)]"
+                      : "drop-shadow-[0_10px_18px_rgba(0,0,0,0.2)]"
+                  }`}
                 />
               </div>
 
@@ -283,7 +324,6 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* 5. PGM Crew Logo Collection (Dark Plaque Grid) */}
       <section className="px-5 py-12 md:px-10 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-neutral-300 pb-4">
           <div className="flex items-center gap-3">
@@ -328,7 +368,11 @@ export default function AboutPage() {
                 />
 
                 {/* Canvas */}
-                <div className="pgm-dot-grid relative flex aspect-[16/10] w-full items-center justify-center p-5 md:p-6">
+                <div
+                  className={`relative flex aspect-[16/10] w-full items-center justify-center p-5 md:p-6  ${
+                    isDarkCanvas ? "pgm-dot-grid bg-[#0d0d0d]" : "pgm-dot-grid-light bg-[#f4f2ee]"
+                  }`}
+                >
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute right-3 top-1 font-staatliches text-5xl leading-none text-white/[0.08] md:text-6xl"
@@ -366,7 +410,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 6. Principles Strip */}
       <section className="border-t border-neutral-300 px-5 py-10 md:px-10 md:py-14">
         <div className="grid gap-6 md:grid-cols-3 md:gap-10">
           {archiveItems.map((item, index) => (
@@ -389,7 +432,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 7. Dark Closing CTA */}
       <section className="border-t border-neutral-300 bg-[#0b0b0b] px-5 py-12 text-[#f4f2ee] md:px-10 md:py-16">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -410,8 +452,13 @@ export default function AboutPage() {
           </Link>
         </div>
 
-        <p className="mt-10 px-4 border-neutral-800 pt-6 font-mono text-[11px] uppercase tracking-widest text-neutral-500 ">
-          <a className="px-1 inline-flex min-h-[25px] items-center border border-white rounded-md hover:-translate-y-0.5 hover:bg-white hover:text-black hover:shadow-[3px_3px_0_#ff2e93]" href="https://www.instagram.com/programgraffitimachine_404?dmpr=ZXh5MGZsdG5xZWhz">@programgraffitimachine_404</a>
+        <p className="mt-10 border-neutral-800 pt-6 font-mono text-[11px] uppercase tracking-widest text-neutral-500 ">
+          <a
+            className="px-2 inline-flex min-h-[25px] items-center border border-white rounded-md hover:-translate-y-0.5 hover:bg-white hover:text-black hover:shadow-[3px_3px_0_#ff2e93]"
+            href="https://www.instagram.com/programgraffitimachine_404?dmpr=ZXh5MGZsdG5xZWhz"
+          >
+            @programgraffitimachine_404
+          </a>
         </p>
       </section>
     </main>

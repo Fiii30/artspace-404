@@ -46,7 +46,15 @@ body {
 
 .pgm-dot-grid {
   background-image: radial-gradient(
-    rgba(244, 242, 238, 0.14) 1px,
+    rgba(244, 242, 238, 0.14) 2px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+.pgm-dot-grid-light {
+  background-image: radial-gradient(
+    rgba(17, 17, 17, 0.14) 2px,
     transparent 1px
   );
   background-size: 18px 18px;
