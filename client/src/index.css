@@ -35,3 +35,56 @@ body {
 .safe-bottom {
   padding-bottom: calc(1rem + env(safe-area-inset-bottom));
 }
+
+.pgm-curb-stripe {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #111111 0 42px,
+    #f4f2ee 42px 84px
+  );
+}
+
+.pgm-dot-grid {
+  background-image: radial-gradient(
+    rgba(244, 242, 238, 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+.pgm-wall-texture {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.08), transparent 65%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0 1px,
+      transparent 1px 4px
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 4px, 14px 14px;
+}
+
+@keyframes pgm-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.pgm-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: pgm-marquee 26s linear infinite;
+}
+
+.pgm-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pgm-marquee-track {
+    animation: none;
+  }
+}
